@@ -1,0 +1,63 @@
+[
+  {
+    "name": "read temperature+humidity",
+    "transport": "rtu",
+    "unitId": 1,
+    "functionCode": 4,
+    "address": 0,
+    "quantity": 2
+  },
+  {
+    "name": "read setpoint+period",
+    "transport": "tcp",
+    "unitId": 1,
+    "transactionId": 4660,
+    "functionCode": 3,
+    "address": 0,
+    "quantity": 2
+  },
+  {
+    "name": "fan on",
+    "transport": "rtu",
+    "unitId": 1,
+    "functionCode": 5,
+    "address": 0,
+    "value": true
+  },
+  {
+    "name": "write setpoint+period",
+    "transport": "rtu",
+    "unitId": 1,
+    "functionCode": 16,
+    "address": 0,
+    "values": [
+      245,
+      10
+    ]
+  },
+  {
+    "name": "read coils",
+    "transport": "tcp",
+    "unitId": 1,
+    "transactionId": 7,
+    "functionCode": 1,
+    "address": 0,
+    "quantity": 2
+  },
+  {
+    "name": "read alarm input",
+    "transport": "rtu",
+    "unitId": 1,
+    "functionCode": 2,
+    "address": 1,
+    "quantity": 1
+  },
+  {
+    "name": "out of range (exception)",
+    "transport": "rtu",
+    "unitId": 1,
+    "functionCode": 3,
+    "address": 14,
+    "quantity": 4
+  }
+]

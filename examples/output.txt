@@ -1,0 +1,79 @@
+$ node src/cli.js demo
+=== Modbus frame simulator demo (sensor device, unit 1) ===
+
+Read temperature+humidity+supply [RTU FC04 Read Input Registers]
+  TX: 01 04 00 00 00 03 B0 0B
+  RX: 01 04 06 00 FE 02 64 0C E4 0C 6B
+  temperature=25.4 C humidity=61.2 %RH supply=3300 mV
+
+Read setpoint+period [TCP FC03 Read Holding Registers]
+  TX: 12 34 00 00 00 06 01 03 00 00 00 02
+  RX: 12 34 00 00 00 07 01 03 04 01 04 00 05
+
+Turn fan ON [RTU FC05 Write Single Coil]
+  TX: 01 05 00 00 FF 00 8C 3A
+  RX: 01 05 00 00 FF 00 8C 3A
+
+Set setpoint 24.5 C + period 10 s [RTU FC16 Write Multiple Registers]
+  TX: 01 10 00 00 00 02 04 00 F5 00 0A 63 9A
+  RX: 01 10 00 00 00 02 41 C8
+
+Read coils [TCP FC01 Read Coils]
+  TX: 00 07 00 00 00 06 01 01 00 00 00 02
+  RX: 00 07 00 00 00 04 01 01 01 01
+
+Read beyond bank (exception demo) [RTU FC03 Read Holding Registers]
+  TX: 01 03 00 0E 00 04 25 CA
+  RX: 01 83 02 C0 F1
+  exception 2: Illegal Data Address
+
+Server stats: 6 transactions, 1 exceptions
+
+$ node examples/sensor-scenario.js
+morning: TX 01 04 00 00 00 03 B0 0B
+  RX 01 04 06 00 FE 02 64 0C E4 0C 6B -> 25.4 C, 61.2 %RH, alarm=false
+midday heat: TX 01 04 00 00 00 03 B0 0B
+  RX 01 04 06 01 3D 01 E0 0C E4 09 C6 -> 31.7 C, 48.0 %RH, alarm=true
+cold night: TX 01 04 00 00 00 03 B0 0B
+  RX 01 04 06 FF E9 03 25 0C E4 3D 8F -> -2.3 C, 80.5 %RH, alarm=false
+fan ON : 01 05 00 00 FF 00 8C 3A
+setpoint: 00 01 00 00 00 06 01 06 00 00 00 F5
+
+$ node src/cli.js batch examples/transactions.json
+[RTU] read temperature+humidity — FC04 Read Input Registers
+  TX: 01 04 00 00 00 02 71 CB
+  RX: 01 04 04 00 FE 02 64 9A FF
+  registers: [254, 612]
+[TCP] read setpoint+period — FC03 Read Holding Registers
+  TX: 12 34 00 00 00 06 01 03 00 00 00 02
+  RX: 12 34 00 00 00 07 01 03 04 01 04 00 05
+  registers: [260, 5]
+[RTU] fan on — FC05 Write Single Coil
+  TX: 01 05 00 00 FF 00 8C 3A
+  RX: 01 05 00 00 FF 00 8C 3A
+  address=0 value=true
+[RTU] write setpoint+period — FC16 Write Multiple Registers
+  TX: 01 10 00 00 00 02 04 00 F5 00 0A 63 9A
+  RX: 01 10 00 00 00 02 41 C8
+  address=0 quantity=2
+[TCP] read coils — FC01 Read Coils
+  TX: 00 07 00 00 00 06 01 01 00 00 00 02
+  RX: 00 07 00 00 00 04 01 01 01 01
+  bits: [1, 0]
+[RTU] read alarm input — FC02 Read Discrete Inputs
+  TX: 01 02 00 01 00 01 E8 0A
+  RX: 01 02 01 00 A1 88
+  bits: [0]
+[RTU] out of range (exception) — FC03 Read Holding Registers
+  TX: 01 03 00 0E 00 04 25 CA
+  RX: 01 83 02 C0 F1
+  EXCEPTION 2: Illegal Data Address
+
+$ node src/cli.js encode --function 3 --address 0 --quantity 10
+01 03 00 00 00 0A C5 CD
+0000  01 03 00 00 00 0A C5 CD                          |........|
+
+$ node src/cli.js decode --hex "01 03 00 00 00 0A C5 CD"
+transport=rtu unit=1 crc=0xCDC5 (valid)
+pdu: 03 00 00 00 0A
+FC03 Read Holding Registers { functionCode: 3, address: 0, quantity: 10 }

@@ -1,0 +1,29 @@
+{
+  "name": "modbus-frame-sim",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Modbus RTU + TCP frame simulator from scratch: CRC-16/MODBUS, MBAP, FC01/02/03/04/05/06/16, exceptions, register bank, CLI and batch scripts. Zero dependencies.",
+  "main": "src/index.js",
+  "bin": {
+    "modbus-frame-sim": "src/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/cli.js demo",
+    "batch": "node src/cli.js batch examples/transactions.json",
+    "sensor": "node examples/sensor-scenario.js"
+  },
+  "license": "MIT",
+  "keywords": [
+    "modbus",
+    "rtu",
+    "tcp",
+    "crc16",
+    "industrial",
+    "iot",
+    "simulator"
+  ]
+}
